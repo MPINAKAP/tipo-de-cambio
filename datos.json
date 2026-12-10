@@ -1,0 +1,4 @@
+[
+{"par":"USDMXN","fecha":"2026-12-10","hora":"16:30","momento":"Cierre","spot":20.0148,"cierre_previo":19.774,"compra":19.798,"venta":19.804,"cv_corte":"Apertura","fuente":"Banxico vía Heraldo Binario y Tribuna","actualizado":"2026-12-10T22:55:00Z"},
+{"par":"USDCOP","fecha":"2026-12-10","hora":"12:00","momento":"Cierre","spot":3527.60,"cierre_previo":3486.19,"compra":null,"venta":null,"cv_corte":null,"fuente":"Banco de la República vía Noticias RCN; cierre previo según dolarhoy.co","actualizado":"2026-12-10T23:05:00Z"}
+]

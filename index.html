@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dólar spot USD/MXN y USD/COP</title>
+<meta name="claude:search" content="Página con el tipo de cambio spot interbancario del dólar estadounidense frente al peso mexicano y al peso colombiano. Para cada moneda muestra la cotización más reciente, los precios de compra y venta interbancarios cuando están disponibles, la variación en pesos y en porcentaje contra el cierre anterior, y una tabla con los días previos. Pensada para consultarse desde el celular; se actualiza cada hora en días hábiles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Plan: una sola columna angosta para celular; una tarjeta por moneda, la cifra manda y lo demás la explica. */
+:root{--fondo:#f3f5f2;--panel:#ffffff;--tinta:#14211d;--tenue:#5c6b65;--linea:#d9dfda;--acento:#0b6b52;--acento-suave:#e2efe9;
+--f-cifra:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;--f-texto:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--fondo:#0f1614;--panel:#18211e;--tinta:#eaf0ec;--tenue:#9aaaa3;--linea:#2b3733;--acento:#5fd0ad;--acento-suave:#1d332c}}
+:root[data-theme="dark"]{color-scheme:dark;--fondo:#0f1614;--panel:#18211e;--tinta:#eaf0ec;--tenue:#9aaaa3;--linea:#2b3733;--acento:#5fd0ad;--acento-suave:#1d332c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--f-texto);font-size:16px;line-height:1.45}
+main{max-width:960px;margin:0 auto;padding:28px clamp(16px,3vw,24px) 40px;display:flex;flex-direction:column;gap:20px}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.cab h1{font-family:var(--f-cifra);font-weight:700;font-size:22px;margin:0;text-wrap:balance}
+.cab p{margin:4px 0 0;color:var(--tenue);font-size:14px}
+</style>
+<header class="cab">
+  <h1>Tipo de cambio del dólar</h1>
+  <p>Spot interbancario frente al peso mexicano y al peso colombiano</p>
+</header>
+
+<style>
+.aviso{margin:0;color:var(--tenue);font-size:14px}
+.aviso[hidden]{display:none}
+#tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.5vw,20px);align-items:start}
+.hoy{container-type:inline-size;min-width:0;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:clamp(12px,3.5vw,22px);display:flex;flex-direction:column;gap:12px}
+@container (max-width:300px){.hoy dl{grid-template-columns:1fr;gap:0}.hoy dt{margin-top:8px}.hoy dl{font-size:13px}.cv-rotulo{font-size:11px}.cv-nota{font-size:12px}}
+.par{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.par h2{font-family:var(--f-cifra);font-weight:700;font-size:18px;margin:0}
+.par span{color:var(--tenue);font-size:13px}
+.cifra{font-family:var(--f-cifra);font-weight:700;font-size:clamp(22px,19cqw,64px);line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.cambio{align-self:flex-start;background:var(--acento-suave);color:var(--acento);border-radius:12px;padding:6px 10px;font-weight:600;font-size:clamp(12px,5.2cqw,16px);font-variant-numeric:tabular-nums}
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:14px 0}
+.cv-celda{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cv-rotulo{color:var(--tenue);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.cv-valor{font-family:var(--f-cifra);font-weight:700;font-size:clamp(14px,10cqw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
+.cv-nota{grid-column:1/-1;margin:0;color:var(--tenue);font-size:13px}
+.hoy dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.hoy dt{color:var(--tenue)}
+.hoy dd{margin:0;font-variant-numeric:tabular-nums}
+.hist{margin-top:6px}
+.hist summary{cursor:pointer;color:var(--acento);font-weight:600;font-size:14px}
+.hist summary:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.hist .caja{overflow-x:auto;margin-top:8px}
+.hist table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.hist th{text-align:left;color:var(--tenue);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.hist td{padding:9px 8px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.hist .n{text-align:right}
+</style>
+<p class="aviso" id="aviso" hidden>No se pudo cargar la cotización. Revisa tu conexión y toca "Volver a consultar".</p>
+<div id="tarjetas" aria-live="polite"></div>
+
+<style>
+.boton{align-self:flex-start;font:inherit;font-weight:600;font-size:15px;color:var(--acento);background:transparent;border:1.5px solid var(--acento);border-radius:10px;padding:9px 16px;cursor:pointer}
+.boton:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+</style>
+<button class="boton" id="recargar" type="button">Volver a consultar</button>
+
+<style>
+.notas{color:var(--tenue);font-size:13px}
+.notas p{margin:0 0 6px}
+</style>
+<footer class="notas">
+  <p>Se actualiza cada hora de 7 am a 2 pm, de lunes a viernes (hora del centro de México).</p>
+  <p>El spot interbancario es el precio al mayoreo entre bancos. No es el FIX de Banxico, la TRM de Colombia ni el precio de ventanilla.</p>
+  <p>Cifras de medios financieros públicos; pueden diferir un poco de una terminal de mercado.</p>
+</footer>
+
+</main>
+<script>
+(function () {
+  var PARES = [
+    { par: 'USDMXN', nombre: 'USD/MXN', sub: 'pesos mexicanos por dólar', dec: 4, cv: 'Interbancario a 48 horas' },
+    { par: 'USDCOP', nombre: 'USD/COP', sub: 'pesos colombianos por dólar', dec: 2, cv: 'Mercado interbancario' }
+  ];
+  var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function $(id) { return document.getElementById(id); }
+  function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto !== undefined) e.textContent = texto; return e; }
+  function partes(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s)); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; }
+  function larga(s) { var d = partes(s); return d ? DIAS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()] : String(s); }
+  function corta(s) { var d = partes(s); return d ? d.getUTCDate() + ' ' + CORTOS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : String(s); }
+  function hay(v) { return v !== null && v !== undefined && v !== '' && isFinite(Number(v)); }
+  function fijo(v, dec) { return Number(v).toLocaleString('es-MX', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function num(v, dec) { return hay(v) ? fijo(v, dec) : '—'; }
+  function signo(v, dec) { return (v > 0 ? '+' : v < 0 ? '−' : '') + fijo(Math.abs(v), dec); }
+  function variacion(r) {
+    var s = Number(r.spot), p = Number(r.cierre_previo);
+    if (!hay(r.spot) || !hay(r.cierre_previo) || p === 0) return null;
+    return { pesos: s - p, pct: (s / p - 1) * 100 };
+  }
+  function fila(dl, rotulo, valor) { dl.appendChild(el('dt', '', rotulo)); dl.appendChild(el('dd', '', valor)); }
+  function tarjeta(cfg, filas) {
+    var s = el('section', 'hoy');
+    var cab = el('div', 'par'); cab.appendChild(el('h2', '', cfg.nombre)); cab.appendChild(el('span', '', cfg.sub)); s.appendChild(cab);
+    var u = filas[0];
+    if (!u) { s.appendChild(el('p', 'aviso', 'Aún no hay cotización para esta moneda.')); return s; }
+    var v = variacion(u);
+    s.appendChild(el('div', 'cifra', fijo(u.spot, cfg.dec)));
+    s.appendChild(el('div', 'cambio', v ? (v.pesos > 0 ? '▲ ' : v.pesos < 0 ? '▼ ' : '') + signo(v.pesos, cfg.dec) + ' pesos (' + signo(v.pct, 2) + '%) vs. cierre anterior' : '—'));
+    var cv = el('div', 'cv');
+    [['Compra', u.compra], ['Venta', u.venta]].forEach(function (c) {
+      var celda = el('div', 'cv-celda'); celda.appendChild(el('span', 'cv-rotulo', c[0])); celda.appendChild(el('span', 'cv-valor', num(c[1], cfg.dec))); cv.appendChild(celda);
+    });
+    cv.appendChild(el('p', 'cv-nota', cfg.cv + (u.cv_corte ? ' · ' + String(u.cv_corte).toLowerCase() : '') + (hay(u.compra) && hay(u.venta) ? '' : ' · sin dato público en esta actualización')));
+    s.appendChild(cv);
+    var dl = el('dl');
+    fila(dl, 'Cotización', [larga(u.fecha), u.momento ? String(u.momento).toLowerCase() : '', u.hora ? u.hora + ' h' : ''].filter(Boolean).join(' · '));
+    fila(dl, 'Cierre anterior', num(u.cierre_previo, cfg.dec));
+    fila(dl, 'Fuente', u.fuente || '—');
+    var t = u.actualizado ? new Date(u.actualizado) : null;
+    fila(dl, 'Actualizado', t && !isNaN(t) ? t.toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (centro de México)' : '—');
+    s.appendChild(dl);
+    var det = el('details', 'hist'); det.open = true; det.appendChild(el('summary', '', 'Días anteriores'));
+    var caja = el('div', 'caja'), tabla = el('table'), thead = el('thead'), trh = el('tr'), tbody = el('tbody');
+    [['Fecha', ''], ['Spot', 'n'], ['Compra', 'n'], ['Venta', 'n'], ['Variación', 'n']].forEach(function (h) { trh.appendChild(el('th', h[1], h[0])); });
+    thead.appendChild(trh); tabla.appendChild(thead);
+    filas.slice(0, 15).forEach(function (r) {
+      var w = variacion(r), tr = el('tr');
+      [[corta(r.fecha), ''], [fijo(r.spot, cfg.dec), 'n'], [num(r.compra, cfg.dec), 'n'], [num(r.venta, cfg.dec), 'n'], [w ? signo(w.pct, 2) + '%' : '—', 'n']].forEach(function (c) { tr.appendChild(el('td', c[1], c[0])); });
+      tbody.appendChild(tr);
+    });
+    tabla.appendChild(tbody); caja.appendChild(tabla); det.appendChild(caja); s.appendChild(det);
+    return s;
+  }
+  function pintar(datos) {
+    var todas = (Array.isArray(datos) ? datos : []).filter(function (r) { return r && r.fecha && hay(r.spot); });
+    if (!todas.length) throw new Error('sin datos');
+    var nodos = PARES.map(function (cfg) {
+      var filas = todas.filter(function (r) { return (r.par || 'USDMXN') === cfg.par; });
+      filas.sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
+      return tarjeta(cfg, filas);
+    });
+    var cont = $('tarjetas');
+    cont.replaceChildren.apply(cont, nodos);
+    $('aviso').hidden = true;
+  }
+  function cargar() {
+    fetch('datos.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(pintar)
+      .catch(function () { $('aviso').hidden = false; });
+  }
+  $('recargar').addEventListener('click', cargar);
+  cargar();
+})();
+</script>
+</body>
+</html>
