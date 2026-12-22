@@ -102,7 +102,6 @@ main{max-width:960px;margin:0 auto;padding:22px 16px 36px;display:flex;flex-dire
   ];
   var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   var CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  var HORAS_PARA_ALERTA = 96;
   function $(id) { return document.getElementById(id); }
   function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto !== undefined) e.textContent = texto; return e; }
   function limpiar(n) { while (n.firstChild) n.removeChild(n.firstChild); }
@@ -174,7 +173,13 @@ main{max-width:960px;margin:0 auto;padding:22px 16px 36px;display:flex;flex-dire
     if (h < 48) return 'hace ' + Math.round(h) + (Math.round(h) === 1 ? ' hora' : ' horas');
     return 'hace ' + Math.round(h / 24) + ' días';
   }
-  function pintar(datos) {
+  function umbralHoras() {
+    /* México no usa horario de verano: UTC-6 fijo. Martes a viernes se espera una revisión en las últimas 30 h;
+       sábado, domingo y lunes cubren el fin de semana. */
+    var d = new Date(Date.now() - 6 * 36e5).getUTCDay();
+    return (d >= 2 && d <= 5) ? 30 : 72;
+  }
+  function pintar(datos, estado) {
     var todas = (Array.isArray(datos) ? datos : []).filter(function (r) { return r && r.fecha && hay(r.spot); });
     if (!todas.length) throw new Error('sin datos');
     var cont = $('tarjetas');
@@ -184,20 +189,27 @@ main{max-width:960px;margin:0 auto;padding:22px 16px 36px;display:flex;flex-dire
       filas.sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
       cont.appendChild(tarjeta(cfg, filas));
     });
-    var edad = antiguedad(todas), ultima = $('ultima'), alerta = $('alerta');
-    if (edad) {
-      ultima.textContent = 'Última actualización: ' + cuandoActualizado(new Date(edad.t).toISOString()) + ' · ' + textoEdad(edad.horas);
-      if (edad.horas > HORAS_PARA_ALERTA) {
-        alerta.textContent = 'Atención: estas cotizaciones no se actualizan desde ' + textoEdad(edad.horas).replace('hace ', 'hace ') + '. Pueden estar desactualizadas.';
-        alerta.hidden = false;
-      } else { alerta.hidden = true; }
-    }
+    var datoNuevo = antiguedad(todas), ultima = $('ultima'), alerta = $('alerta');
+    var rev = estado && estado.ultima_ejecucion ? new Date(estado.ultima_ejecucion).getTime() : NaN;
+    var base = isNaN(rev) ? (datoNuevo ? { t: datoNuevo.t, horas: datoNuevo.horas } : null) : { t: rev, horas: (Date.now() - rev) / 36e5 };
+    var lineas = [];
+    if (base) lineas.push((isNaN(rev) ? 'Última actualización: ' : 'Última revisión automática: ') + cuandoActualizado(new Date(base.t).toISOString()) + ' · ' + textoEdad(base.horas));
+    if (datoNuevo && !isNaN(rev)) lineas.push('Último dato nuevo: ' + cuandoActualizado(new Date(datoNuevo.t).toISOString()));
+    ultima.textContent = lineas.length ? lineas.join(' — ') : 'Última actualización: —';
+    if (base && base.horas > umbralHoras()) {
+      alerta.textContent = 'Atención: la actualización automática no responde desde ' + textoEdad(base.horas).replace('hace ', 'hace ') + '. Las cotizaciones pueden estar desactualizadas.';
+      alerta.hidden = false;
+    } else { alerta.hidden = true; }
     $('aviso').hidden = true;
   }
+  function pedir(url) {
+    return fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
   function cargar(intento) {
-    fetch('datos.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(pintar)
+    var estado = pedir('estado.json').catch(function () { return null; });
+    pedir('datos.json')
+      .then(function (datos) { return estado.then(function (e) { pintar(datos, e); }); })
       .catch(function () {
         if (!intento) { setTimeout(function () { cargar(1); }, 2000); return; }
         $('aviso').hidden = false;
