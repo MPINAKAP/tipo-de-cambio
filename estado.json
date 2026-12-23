@@ -1,1 +1,1 @@
-{"ultima_ejecucion":"2026-12-23T17:06:54Z","resultado":"sin_cambios","detalle":"Sin cotizacion spot interbancaria nueva con hora explicita: USDMXN solo FIX/aproximado de apertura (~20.00) sin cifra exacta; USDCOP sin dato mas reciente que 07:31 (apertura 3488.01). Datos del 23-dic/22-dic se mantienen."}
+{"ultima_ejecucion":"2026-12-23T18:06:19Z","resultado":"actualizado","detalle":"USDMXN actualizado (Banxico 48h apertura 08:15, via Heraldo Binario). USDCOP sin dato spot mas reciente que 07:31 (3488.01); se mantiene."}
